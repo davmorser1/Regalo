@@ -2,8 +2,8 @@ MORPH INTERACTIVO — VERSION AUTONOMA PARA MOVIL
 
 1. Descomprime completamente este archivo ZIP.
 2. Abre index.html.
-3. Pulsa “PULSA PARA COMENZAR” para activar pantalla completa.
-4. Las escenas conservan su proporción original; la altura adicional se ha creado ampliando únicamente el fondo superior.
-5. Primer toque sobre la imagen: vampiro. Segundo toque: castillo. Tercer toque: retrato.
+3. Pulsa “PULSA PARA COMENZAR”: este gesto activa pantalla completa y desbloquea el audio.
+4. Pulsa el retrato verde: sonará el grito y comenzará la transformación vampírica.
+5. Segundo toque: castillo. Tercer toque: regreso al retrato.
 
-Esta versión no contiene el botón “Descargar ZIP” y no necesita servidor ni conexión.
+Las tres imágenes conservan su proporción original. Esta versión no contiene el botón “Descargar ZIP” y no necesita servidor ni conexión.

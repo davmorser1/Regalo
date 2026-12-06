@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 const MORPH_DURATION = 600;
 const IMAGE_WIDTH = 1024;
 const IMAGE_HEIGHT = 2219;
-const TOP_EXTENSION = 360;
+const FRAME_OFFSET = 360;
+const SOURCE_OFFSET = 250;
+const TARGET_OFFSET = 215;
 const IS_STANDALONE_BUILD = import.meta.env.VITE_STANDALONE === "true";
 
 type MorphState = "portrait" | "morphing" | "vampire" | "castle";
@@ -115,10 +117,14 @@ const POINT_PAIRS: readonly PointPair[] = [
     [512, 0],
     [1024, 0],
   ].map(([x, y]) => ({ source: [x, y] as Point, target: [x, y] as Point })),
-  ...BASE_POINT_PAIRS.map(({ source, target }) => ({
-    source: [source[0], source[1] + TOP_EXTENSION] as Point,
-    target: [target[0], target[1] + TOP_EXTENSION] as Point,
-  })),
+  ...BASE_POINT_PAIRS.map(({ source, target }, index) => {
+    const sourceOffset = index < 14 ? FRAME_OFFSET : SOURCE_OFFSET;
+    const targetOffset = index < 14 ? FRAME_OFFSET : TARGET_OFFSET;
+    return {
+      source: [source[0], source[1] + sourceOffset] as Point,
+      target: [target[0], target[1] + targetOffset] as Point,
+    };
+  }),
 ];
 
 const SOURCE_POINTS = POINT_PAIRS.map(({ source }) => source);
@@ -228,6 +234,7 @@ export default function App() {
   const [hasStarted, setHasStarted] = useState(false);
   const [morphState, setMorphState] = useState<MorphState>("portrait");
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const screamRef = useRef<HTMLAudioElement>(null);
   const imagesRef = useRef<readonly [HTMLImageElement, HTMLImageElement] | null>(null);
   const animationRef = useRef<number | null>(null);
   const progressRef = useRef(0);
@@ -277,8 +284,8 @@ export default function App() {
     let disposed = false;
     const source = new Image();
     const target = new Image();
-    source.src = "./assets/d707a-green-tall-v8.png";
-    target.src = "./assets/vampire-face-red-tall-v8.png";
+    source.src = "./assets/portrait-green-final.png";
+    target.src = "./assets/portrait-vampire-final.png";
 
     Promise.all([source.decode(), target.decode()]).then(() => {
       if (disposed) return;
@@ -302,6 +309,32 @@ export default function App() {
     };
   }, []);
 
+  const playScream = () => {
+    const scream = screamRef.current;
+    if (!scream) return;
+    scream.currentTime = 0;
+    scream.volume = 0.88;
+    void scream.play().catch(() => {
+      // Audio can still be blocked when a browser does not preserve the initial gesture unlock.
+    });
+  };
+
+  const primeScream = () => {
+    const scream = screamRef.current;
+    if (!scream) return;
+    scream.volume = 0;
+    void scream.play().then(
+      () => {
+        scream.pause();
+        scream.currentTime = 0;
+        scream.volume = 0.88;
+      },
+      () => {
+        scream.volume = 0.88;
+      },
+    );
+  };
+
   const advanceScene = () => {
     if (morphState === "morphing" || !imagesRef.current) return;
 
@@ -316,6 +349,7 @@ export default function App() {
       return;
     }
 
+    playScream();
     const to = 1;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       renderProgress(to);
@@ -376,6 +410,7 @@ export default function App() {
           type="button"
           onClick={() => {
             enterFullscreen();
+            primeScream();
             setHasStarted(true);
           }}
         >
@@ -428,10 +463,10 @@ export default function App() {
         </span>
         <img
           className={`castle-image${morphState === "castle" ? " castle-image--active" : ""}`}
-          src="./assets/vampire-castle-tall-v2.png"
+          src="./assets/castle-final.png"
           alt=""
-          width="1172"
-          height="2538"
+          width={IMAGE_WIDTH}
+          height={IMAGE_HEIGHT}
           draggable="false"
           aria-hidden="true"
         />
@@ -441,6 +476,7 @@ export default function App() {
           Pulsa para continuar
         </span>
       </button>
+      <audio ref={screamRef} src="./assets/terrifying-scream.wav" preload="auto" />
       {!IS_STANDALONE_BUILD && window.location.protocol !== "file:" && (
         <a className="download-project" href="./proyecto-morph-standalone.zip" download>
           Descargar ZIP
