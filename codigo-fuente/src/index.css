@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    background: #080000;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #290000 0%, #0b0000 52%, #020000 100%);
+  }
+}
+
+.morph-page {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  overflow: hidden;
+}
+
+.morph-stage {
+  position: relative;
+  display: block;
+  width: min(100vw, calc(100vh * 0.54785));
+  height: min(100vh, calc(100vw / 0.54785));
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #120000;
+  cursor: pointer;
+  isolation: isolate;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 7%),
+    0 30px 100px rgb(0 0 0 / 80%);
+}
+
+.morph-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.blood-layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.blood-wave {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  object-fit: fill;
+  filter: drop-shadow(0 1px 1px rgb(35 0 0 / 55%));
+  transform: scale(1.012);
+  transform-origin: 50% 50%;
+}
+
+.blood-layer--active .blood-wave {
+  animation: blood-appear 420ms ease-out var(--wave-delay) both;
+}
+
+.castle-image {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  object-fit: cover;
+  transition: opacity 480ms ease;
+}
+
+.castle-image--active {
+  opacity: 1;
+}
+
+@keyframes blood-appear {
+  0% {
+    opacity: 0;
+    filter: blur(2px) drop-shadow(0 1px 1px rgb(35 0 0 / 55%));
+    transform: scale(1.018);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.96;
+    filter: blur(0) drop-shadow(0 1px 1px rgb(35 0 0 / 55%));
+    transform: scale(1);
+  }
+}
+
+.morph-stage:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 82%);
+  outline-offset: 5px;
+}
+
+.morph-caption {
+  position: absolute;
+  z-index: 2;
+  top: 69%;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+  margin: 0;
+  color: rgb(255 255 255 / 48%);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(10px, 1.4dvh, 13px);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 90%);
+  transition: opacity 160ms ease;
+}
+
+.morph-caption--hidden {
+  opacity: 0;
+}
+
+.download-project {
+  position: fixed;
+  z-index: 10;
+  right: max(clamp(12px, 2vw, 24px), env(safe-area-inset-right));
+  bottom: max(clamp(12px, 2vw, 24px), env(safe-area-inset-bottom));
+  padding: 10px 14px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 4px;
+  background: rgb(8 0 0 / 78%);
+  color: rgb(255 255 255 / 72%);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+.download-project:hover,
+.download-project:focus-visible {
+  border-color: rgb(255 255 255 / 38%);
+  color: #fff;
+}
+
+.download-project:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@supports (height: 100dvh) {
+  .morph-stage {
+    width: min(100vw, calc(100dvh * 0.54785));
+    height: min(100dvh, calc(100vw / 0.54785));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .morph-caption {
+    transition: none;
+  }
+
+  .castle-image {
+    transition: none;
+  }
+
+  .blood-layer--active .blood-wave {
+    opacity: 0.96;
+    animation: none;
+    transform: none;
+  }
+}
