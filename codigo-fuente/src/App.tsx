@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 const MORPH_DURATION = 600;
 const IMAGE_WIDTH = 1024;
-const IMAGE_HEIGHT = 1859;
+const IMAGE_HEIGHT = 2219;
+const TOP_EXTENSION = 360;
 const IS_STANDALONE_BUILD = import.meta.env.VITE_STANDALONE === "true";
 
 type MorphState = "portrait" | "morphing" | "vampire" | "castle";
@@ -19,7 +20,7 @@ const BLOOD_WAVES = [
 
 // Hand-matched landmarks keep deformation local to the hair, eyelids, nose,
 // lips and jaw. The frame points remain fixed so the background never ripples.
-const POINT_PAIRS: readonly PointPair[] = [
+const BASE_POINT_PAIRS: readonly PointPair[] = [
   // Frame
   ...[
     [0, 0],
@@ -106,6 +107,18 @@ const POINT_PAIRS: readonly PointPair[] = [
   { source: [650, 1110], target: [650, 1110] },
   { source: [760, 1030], target: [760, 1030] },
   { source: [825, 875], target: [825, 875] },
+];
+
+const POINT_PAIRS: readonly PointPair[] = [
+  ...[
+    [0, 0],
+    [512, 0],
+    [1024, 0],
+  ].map(([x, y]) => ({ source: [x, y] as Point, target: [x, y] as Point })),
+  ...BASE_POINT_PAIRS.map(({ source, target }) => ({
+    source: [source[0], source[1] + TOP_EXTENSION] as Point,
+    target: [target[0], target[1] + TOP_EXTENSION] as Point,
+  })),
 ];
 
 const SOURCE_POINTS = POINT_PAIRS.map(({ source }) => source);
@@ -212,6 +225,7 @@ function drawTriangle(
 }
 
 export default function App() {
+  const [hasStarted, setHasStarted] = useState(false);
   const [morphState, setMorphState] = useState<MorphState>("portrait");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imagesRef = useRef<readonly [HTMLImageElement, HTMLImageElement] | null>(null);
@@ -263,8 +277,8 @@ export default function App() {
     let disposed = false;
     const source = new Image();
     const target = new Image();
-    source.src = "./assets/d707a-green-clean-v7.png";
-    target.src = "./assets/vampire-face-red-v7.png";
+    source.src = "./assets/d707a-green-tall-v8.png";
+    target.src = "./assets/vampire-face-red-tall-v8.png";
 
     Promise.all([source.decode(), target.decode()]).then(() => {
       if (disposed) return;
@@ -273,11 +287,10 @@ export default function App() {
     });
 
     const canvas = canvasRef.current;
-    const resizeObserver = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
+    const resizeObserver = new ResizeObserver(() => {
       const density = Math.min(window.devicePixelRatio, 1.5);
-      canvas!.width = Math.round(width * density);
-      canvas!.height = Math.round(height * density);
+      canvas!.width = Math.round(IMAGE_WIDTH * density);
+      canvas!.height = Math.round(IMAGE_HEIGHT * density);
       renderProgress(progressRef.current);
     });
     if (canvas) resizeObserver.observe(canvas);
@@ -330,7 +343,7 @@ export default function App() {
   };
 
   const enterFullscreen = () => {
-    if (!IS_STANDALONE_BUILD || document.fullscreenElement) return;
+    if (document.fullscreenElement) return;
     const root = document.documentElement as HTMLElement & {
       webkitRequestFullscreen?: () => Promise<void> | void;
     };
@@ -357,6 +370,18 @@ export default function App() {
 
   return (
     <main className="morph-page">
+      {!hasStarted && (
+        <button
+          className="start-screen"
+          type="button"
+          onClick={() => {
+            enterFullscreen();
+            setHasStarted(true);
+          }}
+        >
+          Pulsa para comenzar
+        </button>
+      )}
       <button
         className="morph-stage"
         type="button"
@@ -403,10 +428,10 @@ export default function App() {
         </span>
         <img
           className={`castle-image${morphState === "castle" ? " castle-image--active" : ""}`}
-          src="./assets/vampire-castle.png"
+          src="./assets/vampire-castle-tall-v2.png"
           alt=""
           width="1172"
-          height="2064"
+          height="2538"
           draggable="false"
           aria-hidden="true"
         />

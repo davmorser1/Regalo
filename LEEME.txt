@@ -1,11 +1,9 @@
 MORPH INTERACTIVO — VERSION AUTONOMA PARA MOVIL
 
 1. Descomprime completamente este archivo ZIP.
-2. Abre el archivo index.html de esta carpeta.
-3. La aplicación ocupa toda la pantalla disponible. Si el navegador bloquea la pantalla completa automática, el primer toque la activa.
-4. En iPhone/iPad, “Añadir a pantalla de inicio” permite abrirla sin la interfaz de Safari.
-5. Primer toque: transformación vampírica. Segundo toque: castillo. Tercer toque: regreso al retrato.
+2. Abre index.html.
+3. Pulsa “PULSA PARA COMENZAR” para activar pantalla completa.
+4. Las escenas conservan su proporción original; la altura adicional se ha creado ampliando únicamente el fondo superior.
+5. Primer toque sobre la imagen: vampiro. Segundo toque: castillo. Tercer toque: retrato.
 
-Esta versión no contiene el botón “Descargar ZIP”.
-No necesita servidor ni conexión a internet para abrir index.html.
-El proyecto editable se encuentra dentro de la carpeta codigo-fuente.
+Esta versión no contiene el botón “Descargar ZIP” y no necesita servidor ni conexión.

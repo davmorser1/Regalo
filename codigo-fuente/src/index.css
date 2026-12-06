@@ -30,8 +30,9 @@
 .morph-stage {
   position: relative;
   display: block;
-  width: min(100vw, calc(100vh * 0.54785));
-  height: min(100vh, calc(100vw / 0.54785));
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -46,10 +47,41 @@
     0 30px 100px rgb(0 0 0 / 80%);
 }
 
+.start-screen {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  place-items: center;
+  border: 0;
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(14px, 2.2dvh, 20px);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.start-screen:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -8px;
+}
+
 .morph-canvas {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
 .blood-layer {
@@ -63,12 +95,14 @@
 
 .blood-wave {
   position: absolute;
-  inset: 0;
+  top: 16.224%;
+  right: 0;
+  left: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  height: 83.776%;
   opacity: 0;
-  object-fit: fill;
+  object-fit: cover;
   filter: drop-shadow(0 1px 1px rgb(35 0 0 / 55%));
   transform: scale(1.012);
   transform-origin: 50% 50%;
@@ -121,7 +155,7 @@
 .morph-caption {
   position: absolute;
   z-index: 2;
-  top: 69%;
+  top: 74%;
   right: 0;
   left: 0;
   pointer-events: none;
@@ -169,13 +203,6 @@
 .download-project:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
-}
-
-@supports (height: 100dvh) {
-  .morph-stage {
-    width: min(100vw, calc(100dvh * 0.54785));
-    height: min(100dvh, calc(100vw / 0.54785));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
